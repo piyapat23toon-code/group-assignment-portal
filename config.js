@@ -7,7 +7,7 @@ export const APP_CONFIG = {
   // 1. วาง Google Apps Script Web App URL ที่ได้จากการ Deploy ที่นี่
   //    ตัวอย่าง: 'https://script.google.com/macros/s/AKfycbxxxxxxxxxxxxxxxx/exec'
   //    หากปล่อยว่างไว้ ระบบจะเปิดโหมดตัวอย่าง (Demo Mode) ให้ทดสอบหน้าตาก่อนเชื่อมต่อจริง
-  SCRIPT_URL: '',
+  SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbwvrqB4aWQRyi-GVNAZbVwElacoO7g5vDI1xpk9eKKZMN8baMRK1uCQ0L6h01lF1eM48w/exec',
 
   // 2. ข้อมูลหัวเว็บ
   PORTAL_TITLE: 'ระบบส่งไฟล์งานกลุ่ม',
