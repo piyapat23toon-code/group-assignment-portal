@@ -17,18 +17,21 @@ export const APP_CONFIG = {
   // 3. ลิงก์อ้างอิงที่แสดงด้านบนหน้าส่งงานรายบุคคล (แก้ไข URL หรือเพิ่ม/ลบรายการได้ตามต้องการ)
   REFERENCE_LINKS: [
     {
+      key: 'script',
       label: 'บทพูดนำเสนอ (Script)',
-      description: 'สคริปต์และลำดับการพูดสำหรับถ่ายคลิปข้อ 2',
-      url: 'https://docs.google.com/document/d/REPLACE_WITH_SCRIPT_LINK',
+      description: 'สคริปต์และลำดับการพูดสำหรับถ่ายคลิปข้อ 2 (ใช้ร่วมกันทุกคน)',
+      url: 'https://drive.google.com/file/d/1zm-ZbQjWkFQkpoPSr7nguTQAqmMUzUX6/view?usp=sharing',
       icon: 'file-text'
     },
     {
+      key: 'menu',
       label: 'รายการเมนูอาหาร',
-      description: 'ข้อมูลเมนูอาหารประกอบการสัมภาษณ์และตัดต่อ',
-      url: 'https://docs.google.com/document/d/REPLACE_WITH_MENU_LINK',
+      description: 'ข้อมูลรายการอาหารประกอบการสัมภาษณ์และตัดต่อ (ใช้ร่วมกันทุกคน)',
+      url: 'https://drive.google.com/file/d/1FBnOudw4gd6FE-g39x_jxclT25vf59Ok/view?usp=sharing',
       icon: 'utensils'
     },
     {
+      key: 'drive',
       label: 'โฟลเดอร์ Google Drive กลุ่ม',
       description: 'เปิดดูโฟลเดอร์งานรวมทั้งหมดบน Google Drive',
       url: 'https://drive.google.com/drive/folders/1EuGAPduDzCVqTq6EzSQCZGbaLl6nvm_3',

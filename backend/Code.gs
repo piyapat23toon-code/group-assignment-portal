@@ -248,6 +248,7 @@ function getPortalState() {
         mimeType: file.mimeType || 'application/octet-stream',
         size: Number(file.size || 0),
         webViewLink: file.webViewLink || ('https://drive.google.com/file/d/' + file.id + '/view'),
+        downloadUrl: 'https://drive.google.com/uc?export=download&id=' + encodeURIComponent(file.id),
         createdTime: file.createdTime || file.modifiedTime || ''
       });
     });
@@ -273,7 +274,23 @@ function getPortalState() {
           return String(a.createdTime).localeCompare(String(b.createdTime));
         });
 
-        const count = entry.files.length;
+        let templateFiles = [];
+        let submittedFiles = entry.files;
+
+        // Separate Task 3 template file (named after the member) from actual submissions
+        if (task.key === 'task_3') {
+          templateFiles = [];
+          submittedFiles = [];
+          entry.files.forEach(function (f) {
+            if (isTask3TemplateFile(member.name, f.name)) {
+              templateFiles.push(f);
+            } else {
+              submittedFiles.push(f);
+            }
+          });
+        }
+
+        const count = submittedFiles.length;
         let status = 'pending';
         if (count >= task.requiredCount) {
           status = 'complete';
@@ -285,7 +302,8 @@ function getPortalState() {
         taskStates[task.key] = {
           folderId: entry.folderId,
           folderUrl: entry.folderUrl,
-          files: entry.files,
+          files: submittedFiles,
+          templateFiles: templateFiles,
           count: count,
           requiredCount: task.requiredCount,
           status: status
@@ -596,6 +614,10 @@ function handleTrashFile(payload) {
     throw new Error('ไม่มีสิทธิ์ลบไฟล์นี้นอกโฟลเดอร์ที่กำหนด');
   }
 
+  if (taskKey === 'task_3' && isTask3TemplateFile(memberName, fileMeta.name)) {
+    throw new Error('ไม่สามารถลบไฟล์ต้นฉบับสำหรับดาวน์โหลดได้');
+  }
+
   Drive.Files.update({ trashed: true }, fileId, null, { supportsAllDrives: true });
   return { deletedFileId: fileId };
 }
@@ -804,6 +826,20 @@ function getTaskConfigByKey(key) {
 
 function normalizeNameKey(name) {
   return String(name || '').trim().replace(/\s+/g, ' ').toLowerCase();
+}
+
+function isTask3TemplateFile(memberName, fileName) {
+  const fullNorm = normalizeNameKey(memberName);
+  const nickNorm = fullNorm.replace(/^\d+\.\s*/, '').trim();
+  const baseName = String(fileName || '')
+    .trim()
+    .replace(/\.[^.]+$/, '')
+    .trim()
+    .replace(/\s+/g, ' ')
+    .toLowerCase();
+
+  if (!baseName) return false;
+  return baseName === fullNorm || (Boolean(nickNorm) && baseName === nickNorm);
 }
 
 function sanitizeFileSegment(str) {

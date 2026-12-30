@@ -8,7 +8,8 @@ import {
   isDemoMode,
   fetchPortalState,
   saveTextSubmission,
-  trashSubmittedFile
+  trashSubmittedFile,
+  buildDriveDownloadUrl
 } from './api.js';
 import { uploadFileResumable } from './uploader.js';
 import { VoiceRecorder, isRecordingSupported } from './recorder.js';
@@ -678,6 +679,8 @@ function renderTaskCardHtml(member, task) {
             </div>
           ` : ''}
 
+          ${renderInlineTaskLinksHtml(task)}
+          ${renderTemplateDownloadCardHtml(task, taskState)}
           ${renderTaskInputAreaHtml(member, task, taskState)}
           ${renderUploadQueueHtml(task.key)}
           ${renderSubmittedFilesHtml(member, task, taskState)}
@@ -685,6 +688,71 @@ function renderTaskCardHtml(member, task) {
       ` : ''}
     </article>
   `;
+}
+
+function renderInlineTaskLinksHtml(task) {
+  if (task.key !== 'task_2' && task.key !== 'task_1_2') return '';
+  const links = (APP_CONFIG.REFERENCE_LINKS || []).filter((l) =>
+    (task.key === 'task_2' && (l.key === 'script' || l.key === 'menu')) ||
+    (task.key === 'task_1_2' && l.key === 'menu')
+  );
+  if (links.length === 0) return '';
+
+  return `
+    <div class="inline-ref-row">
+      ${links.map((item) => `
+        <a href="${escapeAttr(item.url)}" target="_blank" rel="noopener noreferrer" class="btn btn--secondary btn--sm">
+          <i data-lucide="${escapeAttr(item.icon || 'file-text')}" class="icon-xs"></i>
+          <span>เปิด${escapeHtml(item.label)}</span>
+          <i data-lucide="external-link" class="icon-xs" style="color: var(--ink-muted);"></i>
+        </a>
+      `).join('')}
+    </div>
+  `;
+}
+
+function renderTemplateDownloadCardHtml(task, taskState) {
+  if (task.key !== 'task_3') return '';
+  const templates = taskState.templateFiles || [];
+  if (templates.length === 0) return '';
+
+  return templates.map((file) => {
+    const downloadUrl = buildDriveDownloadUrl(file);
+    return `
+      <div class="template-card">
+        <div class="template-card__left">
+          <div class="template-card__icon">
+            <i data-lucide="file-down" class="icon-md"></i>
+          </div>
+          <div class="template-card__text">
+            <span class="template-card__label">ไฟล์ต้นฉบับสำหรับดาวน์โหลดไปเขียน</span>
+            <span class="template-card__name" title="${escapeAttr(file.name)}">${escapeHtml(file.name)}</span>
+            <span class="template-card__meta tabular">${formatBytes(file.size)} · โหลดไฟล์นี้ไปเขียนแล้วอัปโหลดส่งด้านล่าง</span>
+          </div>
+        </div>
+        <div class="template-card__actions">
+          <a
+            href="${escapeAttr(file.webViewLink)}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn--secondary btn--sm"
+          >
+            <i data-lucide="eye" class="icon-xs"></i>
+            <span>เปิดดู</span>
+          </a>
+          <a
+            href="${escapeAttr(downloadUrl)}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn--primary btn--sm"
+          >
+            <i data-lucide="download" class="icon-xs"></i>
+            <span>ดาวน์โหลดไฟล์ต้นฉบับ</span>
+          </a>
+        </div>
+      </div>
+    `;
+  }).join('');
 }
 
 function renderTaskInputAreaHtml(member, task, taskState) {
@@ -1516,10 +1584,19 @@ function openCellInspectorModal(memberName, taskKey) {
   const task = APP_CONFIG.TASKS.find((t) => t.key === taskKey);
   if (!member || !task) return;
 
-  const ts = member.tasks[taskKey] || { files: [], count: 0, requiredCount: task.requiredCount, status: 'pending' };
+  const ts = member.tasks[taskKey] || { files: [], templateFiles: [], count: 0, requiredCount: task.requiredCount, status: 'pending' };
   const files = ts.files || [];
+  const templates = ts.templateFiles || [];
 
-  const bodyHtml = files.length === 0
+  const templateHtml = templates.length > 0
+    ? `
+      <div style="margin-bottom: 14px;">
+        ${renderTemplateDownloadCardHtml(task, ts)}
+      </div>
+    `
+    : '';
+
+  const bodyHtml = templateHtml + (files.length === 0
     ? `
       <p class="files-empty" style="margin-bottom: 12px;">${escapeHtml(memberName)} ยังไม่ได้ส่งไฟล์ในข้อ ${escapeHtml(task.code)}</p>
       <p style="margin: 0; font-size: 13px; color: var(--ink-secondary);">${escapeHtml(task.description)}</p>
@@ -1546,7 +1623,7 @@ function openCellInspectorModal(memberName, taskKey) {
           </li>
         `).join('')}
       </ul>
-    `;
+    `);
 
   openModal({
     title: `${memberName} — ข้อ ${task.code} ${task.title}`,

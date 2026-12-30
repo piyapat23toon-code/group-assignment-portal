@@ -168,12 +168,112 @@ export function addDemoFile(memberName, taskKey, fileObj) {
 }
 
 /**
+ * Detects whether a file inside Task 3 (เขียน-ประโยคจากการสัมภาษณ์) is the member's
+ * blank template/original file (filename without extension matches member name or
+ * nickname after stripping leading number prefix like "1.", "2.").
+ */
+export function isTask3TemplateFile(memberName, fileName) {
+  const fullNorm = String(memberName || '').trim().replace(/\s+/g, ' ').toLowerCase();
+  const nickNorm = fullNorm.replace(/^\d+\.\s*/, '').trim();
+  const baseName = String(fileName || '')
+    .trim()
+    .replace(/\.[^.]+$/, '')
+    .trim()
+    .replace(/\s+/g, ' ')
+    .toLowerCase();
+
+  if (!baseName) return false;
+  return baseName === fullNorm || (Boolean(nickNorm) && baseName === nickNorm);
+}
+
+export function buildDriveDownloadUrl(file) {
+  if (!file) return '#';
+  if (file.downloadUrl) return file.downloadUrl;
+  if (file.id && !String(file.id).startsWith('demo_')) {
+    return `https://drive.google.com/uc?export=download&id=${encodeURIComponent(file.id)}`;
+  }
+  return file.webViewLink || '#';
+}
+
+function normalizePortalPayload(data) {
+  if (!data || !Array.isArray(data.members)) return data;
+
+  const members = data.members.map((member) => {
+    const tasks = {};
+    let completedTasks = 0;
+
+    APP_CONFIG.TASKS.forEach((taskDef) => {
+      const rawTask = (member.tasks && member.tasks[taskDef.key]) || {
+        folderId: null,
+        folderUrl: null,
+        files: [],
+        templateFiles: [],
+        count: 0,
+        requiredCount: taskDef.requiredCount,
+        status: 'pending'
+      };
+
+      const rawFiles = Array.isArray(rawTask.files) ? rawTask.files : [];
+      const existingTemplates = Array.isArray(rawTask.templateFiles) ? rawTask.templateFiles : [];
+      let templateFiles = existingTemplates.map((f) => ({ ...f, downloadUrl: buildDriveDownloadUrl(f) }));
+      let submittedFiles = [];
+
+      if (taskDef.key === 'task_3') {
+        rawFiles.forEach((file) => {
+          const enriched = { ...file, downloadUrl: buildDriveDownloadUrl(file) };
+          if (isTask3TemplateFile(member.name, file.name)) {
+            if (!templateFiles.some((t) => t.id === file.id)) {
+              templateFiles.push(enriched);
+            }
+          } else {
+            submittedFiles.push(enriched);
+          }
+        });
+      } else {
+        submittedFiles = rawFiles.map((f) => ({ ...f, downloadUrl: buildDriveDownloadUrl(f) }));
+      }
+
+      const count = submittedFiles.length;
+      const requiredCount = taskDef.requiredCount;
+      let status = 'pending';
+      if (count >= requiredCount) {
+        status = 'complete';
+        completedTasks += 1;
+      } else if (count > 0) {
+        status = 'partial';
+      }
+
+      tasks[taskDef.key] = {
+        ...rawTask,
+        files: submittedFiles,
+        templateFiles,
+        count,
+        requiredCount,
+        status
+      };
+    });
+
+    return {
+      ...member,
+      completedTasks,
+      totalTasks: APP_CONFIG.TASKS.length,
+      tasks
+    };
+  });
+
+  return {
+    ...data,
+    members
+  };
+}
+
+/**
  * Fetches live portal data (all members, folders, and submitted files).
  */
 export async function fetchPortalState() {
   if (isDemoMode()) {
     await new Promise((r) => setTimeout(r, 260));
-    return buildDemoPortalPayload();
+    return normalizePortalPayload(buildDemoPortalPayload());
   }
 
   const sep = APP_CONFIG.SCRIPT_URL.includes('?') ? '&' : '?';
@@ -193,7 +293,7 @@ export async function fetchPortalState() {
   if (!json || !json.ok) {
     throw new Error((json && json.error) || 'ไม่สามารถอ่านข้อมูลจาก Google Apps Script ได้');
   }
-  return json.data;
+  return normalizePortalPayload(json.data);
 }
 
 /**
