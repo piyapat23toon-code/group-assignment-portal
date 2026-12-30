@@ -55,7 +55,8 @@ const CONFIG = {
     {
       key: 'task_3',
       code: '3',
-      folderName: 'เขียน-ประโยคจากการสัมภาษณ์',
+      folderName: 'เขียน-ประโยคจากการสัมพาษณ์',
+      folderAliases: ['เขียน-ประโยคจากการสัมภาษณ์'],
       renameSlug: 'ประโยคสัมภาษณ์',
       requiredCount: 1,
       allowedCategories: ['document', 'image']
@@ -619,9 +620,13 @@ function resolveTaskFolders() {
 
   const result = {};
   CONFIG.TASKS.forEach(function (task) {
-    const exact = byNormalizedName[normalizeNameKey(task.folderName)];
-    if (exact) {
-      result[task.key] = exact;
+    const candidates = [task.folderName].concat(task.folderAliases || []);
+    for (let i = 0; i < candidates.length; i++) {
+      const match = byNormalizedName[normalizeNameKey(candidates[i])];
+      if (match) {
+        result[task.key] = match;
+        break;
+      }
     }
   });
 

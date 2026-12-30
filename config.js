@@ -104,7 +104,7 @@ export const APP_CONFIG = {
       code: '3',
       title: 'เขียนประโยคจากการสัมภาษณ์',
       shortTitle: 'บทสัมภาษณ์',
-      folderName: 'เขียน-ประโยคจากการสัมภาษณ์',
+      folderName: 'เขียน-ประโยคจากการสัมพาษณ์',
       renameSlug: 'ประโยคสัมภาษณ์',
       requiredCount: 1,
       unitLabel: 'ไฟล์',
