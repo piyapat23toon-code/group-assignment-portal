@@ -14,6 +14,13 @@ export const APP_CONFIG = {
   PORTAL_SUBTITLE: 'Taste & Tell · อัปโหลดตรงเข้า Google Drive',
   ROOT_DRIVE_URL: 'https://drive.google.com/drive/folders/1EuGAPduDzCVqTq6EzSQCZGbaLl6nvm_3',
 
+  // 2.1 กล่องข้อความแจ้งเตือนกำหนดส่งและสวัสดีปีใหม่ (แสดงด้านบนทุกหน้า)
+  DEADLINE_BANNER: {
+    enabled: true,
+    deadlineText: 'ส่งได้จนถึงวันที่ 1 มกราคม 2570',
+    greetingText: 'สวัสดีปีใหม่ 2570'
+  },
+
   // 3. ลิงก์อ้างอิงที่แสดงด้านบนหน้าส่งงานรายบุคคล (แก้ไข URL หรือเพิ่ม/ลบรายการได้ตามต้องการ)
   REFERENCE_LINKS: [
     {

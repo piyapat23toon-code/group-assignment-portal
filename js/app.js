@@ -53,6 +53,9 @@ const els = {
   envBanner: document.getElementById('env-banner'),
   envBannerMessage: document.getElementById('env-banner-message'),
   envBannerClose: document.getElementById('env-banner-close'),
+  deadlineBanner: document.getElementById('deadline-banner'),
+  deadlineBannerText: document.getElementById('deadline-banner-text'),
+  deadlineBannerGreeting: document.getElementById('deadline-banner-greeting'),
   brandHomeBtn: document.getElementById('brand-home-btn'),
   portalTitle: document.getElementById('portal-title'),
   portalSubtitle: document.getElementById('portal-subtitle'),
@@ -84,11 +87,25 @@ function init() {
   els.footerDriveLink.href = APP_CONFIG.ROOT_DRIVE_URL;
 
   setupEnvironmentBanner();
+  setupDeadlineBanner();
   bindGlobalEvents();
   parseHashRoute();
   refreshIcons();
 
   loadPortalData({ initial: true });
+}
+
+function setupDeadlineBanner() {
+  const cfg = APP_CONFIG.DEADLINE_BANNER;
+  if (!cfg || !cfg.enabled || !els.deadlineBanner) return;
+  if (els.deadlineBannerText) {
+    els.deadlineBannerText.textContent = cfg.deadlineText || 'ส่งได้จนถึงวันที่ 1 มกราคม 2570';
+  }
+  if (els.deadlineBannerGreeting) {
+    const labelSpan = els.deadlineBannerGreeting.querySelector('span');
+    if (labelSpan) labelSpan.textContent = cfg.greetingText || 'สวัสดีปีใหม่';
+  }
+  els.deadlineBanner.classList.remove('hidden');
 }
 
 function setupEnvironmentBanner() {

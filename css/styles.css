@@ -151,6 +151,86 @@ a {
   line-height: 1.45;
 }
 
+/* Pulsing Deadline & New Year Banner */
+.deadline-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  margin-bottom: 20px;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid #F87171;
+  background: #FEF2F2;
+  color: #991B1B;
+  animation: deadline-box-blink 1.5s ease-in-out infinite;
+}
+
+.deadline-banner__left {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.deadline-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #DC2626;
+  flex-shrink: 0;
+  animation: deadline-dot-blink 1s ease-in-out infinite;
+}
+
+.deadline-banner__icon {
+  color: #DC2626;
+}
+
+.deadline-banner__text {
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.deadline-banner__greeting {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
+  border-radius: var(--radius-pill);
+  background: #FFFBEB;
+  border: 1px solid #FCD34D;
+  color: #B45309;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+@keyframes deadline-box-blink {
+  0%, 100% {
+    background-color: #FEF2F2;
+    border-color: #EF4444;
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.28);
+  }
+  50% {
+    background-color: #FEE2E2;
+    border-color: #DC2626;
+    box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.14);
+  }
+}
+
+@keyframes deadline-dot-blink {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.2;
+    transform: scale(0.8);
+  }
+}
+
 /* Topbar */
 .topbar {
   position: sticky;

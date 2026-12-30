@@ -110,6 +110,19 @@
 
   <!-- Main Content Root -->
   <main id="app-main" class="main container" aria-live="polite">
+    <!-- Pulsing Deadline & New Year Alert Banner -->
+    <div id="deadline-banner" class="deadline-banner hidden" role="alert">
+      <div class="deadline-banner__left">
+        <span class="deadline-dot" aria-hidden="true"></span>
+        <i data-lucide="calendar-clock" class="icon-sm deadline-banner__icon"></i>
+        <span id="deadline-banner-text" class="deadline-banner__text">ส่งได้จนถึงวันที่ 1 มกราคม 2570</span>
+      </div>
+      <span id="deadline-banner-greeting" class="deadline-banner__greeting">
+        <i data-lucide="sparkles" class="icon-xs"></i>
+        <span>สวัสดีปีใหม่ 2570</span>
+      </span>
+    </div>
+
     <!-- Initial Loading Skeleton -->
     <div id="loading-view" class="state-card">
       <div class="spinner" aria-hidden="true"></div>
