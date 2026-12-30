@@ -11,7 +11,7 @@ export const APP_CONFIG = {
 
   // 2. ข้อมูลหัวเว็บ
   PORTAL_TITLE: 'ระบบส่งไฟล์งานกลุ่ม',
-  PORTAL_SUBTITLE: 'English Group Assignment · อัปโหลดตรงเข้า Google Drive',
+  PORTAL_SUBTITLE: 'Taste & Tell · อัปโหลดตรงเข้า Google Drive',
   ROOT_DRIVE_URL: 'https://drive.google.com/drive/folders/1EuGAPduDzCVqTq6EzSQCZGbaLl6nvm_3',
 
   // 3. ลิงก์อ้างอิงที่แสดงด้านบนหน้าส่งงานรายบุคคล (แก้ไข URL หรือเพิ่ม/ลบรายการได้ตามต้องการ)
@@ -68,18 +68,18 @@ export const APP_CONFIG = {
       key: 'task_1_2',
       code: '1.2',
       title: 'คลิปขณะสัมภาษณ์ 3 คน',
-      shortTitle: 'คลิปสัมภาษณ์',
+      shortTitle: 'คลิปสัมภาษณ์ (3 คลิป)',
       folderName: 'คลิป-ขณะสัมภาษณ์ 3 คน',
       renameSlug: 'คลิปขณะสัมภาษณ์',
-      requiredCount: 1,
+      requiredCount: 3,
       unitLabel: 'คลิป',
-      multiple: false,
+      multiple: true,
       icon: 'video',
       accept: 'video/*,.mp4,.mov,.m4v,.webm,.mkv,.avi,.3gp',
       allowedMimePrefixes: ['video/'],
       allowedExtensions: ['mp4', 'mov', 'm4v', 'webm', 'mkv', 'avi', '3gp'],
       fileTypeLabel: 'รองรับไฟล์วิดีโอ (.mp4, .mov, .webm) ขนาดใหญ่ 500MB+',
-      description: 'อัปโหลดคลิปวิดีโอบรรยากาศขณะสัมภาษณ์ 3 คน ระบบรองรับไฟล์ความละเอียดสูงด้วย Resumable Upload',
+      description: 'อัปโหลดคลิปวิดีโอขณะสัมภาษณ์ให้ครบ 3 คลิป (สัมภาษณ์ 1 คน ต่อ 1 คลิป) สามารถเลือกอัปโหลดพร้อมกันหรือทีละคลิปได้',
       notice: 'ไฟล์วิดีโอขนาดใหญ่จะอัปโหลดแบบแบ่งส่วน (Chunked Upload) กรุณาเปิดหน้าจอไว้จนกว่าจะครบ 100%',
       specialFeature: null
     },
@@ -137,7 +137,7 @@ export const APP_CONFIG = {
       allowedExtensions: ['mp3', 'm4a', 'wav', 'ogg', 'webm', 'aac', 'flac', 'mp4'],
       fileTypeLabel: 'รองรับไฟล์เสียง (.mp3, .m4a, .wav, .ogg) หรืออัดเสียงผ่านเว็บ',
       description: 'อัปโหลดไฟล์เสียงแนะนำตัว หรือกดอัดเสียงผ่านไมโครโฟนบนหน้าเว็บเพื่อฟังทวนและส่งได้ทันที',
-      notice: 'สคริปต์ที่ต้องพูด: "I am [ชื่อ] [นามสกุล]" — แนะนำให้อัดในที่เงียบและเว้นจังหวะก่อน-หลังพูดเล็กน้อย',
+      notice: 'สคริปต์ที่ต้องพูด: "I am [ชื่อ นามสกุล]" (ใช้ชื่อ-นามสกุลจริง ไม่ใช่ชื่อเล่น) — แนะนำให้อัดในที่เงียบและเว้นจังหวะก่อน-หลังพูดเล็กน้อย',
       specialFeature: 'audio-recorder'
     }
   ]

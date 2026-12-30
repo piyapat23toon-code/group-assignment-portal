@@ -41,7 +41,7 @@ const CONFIG = {
       code: '1.2',
       folderName: 'คลิป-ขณะสัมภาษณ์ 3 คน',
       renameSlug: 'คลิปขณะสัมภาษณ์',
-      requiredCount: 1,
+      requiredCount: 3,
       allowedCategories: ['video']
     },
     {

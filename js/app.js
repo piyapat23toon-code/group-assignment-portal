@@ -27,7 +27,7 @@ const state = {
   openTasks: new Set(), // task keys expanded in Personal Workspace
   taskTabs: {
     task_3: 'upload',   // 'upload' | 'text'
-    task_4: 'record'    // 'record' | 'upload'
+    task_4: 'upload'    // 'upload' (default) | 'record'
   },
   textDrafts: {
     text: '',
@@ -487,6 +487,25 @@ function renderMemberWorkspace(member) {
 
     ${renderReferenceLinksHtml()}
 
+    <div class="callout callout--danger callout--action" style="margin-bottom: 18px;" role="note">
+      <div class="callout__content">
+        <i data-lucide="alert-triangle" class="icon-sm callout__icon"></i>
+        <div>
+          <strong>แนะนำหากอัปโหลดใช้เวลานาน:</strong> โดยเฉพาะไฟล์วิดีโอขนาดใหญ่ หากอัปโหลดผ่านหน้าเว็บใช้เวลานาน สามารถกดอัปโหลดไฟล์เข้าโฟลเดอร์ Google Drive ของคุณโดยตรงได้ทันที (ระบบจะซิงก์สถานะให้อัตโนมัติ)
+        </div>
+      </div>
+      <a
+        href="${escapeAttr(APP_CONFIG.ROOT_DRIVE_URL)}"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="callout__link-btn"
+      >
+        <i data-lucide="folder-open" class="icon-xs"></i>
+        <span>เปิด Google Drive รวม</span>
+        <i data-lucide="external-link" class="icon-xs"></i>
+      </a>
+    </div>
+
     <section class="task-list" aria-label="รายการส่งงานทั้ง 5 ข้อ">
       ${APP_CONFIG.TASKS.map((task) => renderTaskCardHtml(member, task)).join('')}
     </section>
@@ -682,6 +701,7 @@ function renderTaskCardHtml(member, task) {
           ${renderInlineTaskLinksHtml(task)}
           ${renderTemplateDownloadCardHtml(task, taskState)}
           ${renderTaskInputAreaHtml(member, task, taskState)}
+          ${renderDirectDriveFallbackHtml(member, task, taskState)}
           ${renderUploadQueueHtml(task.key)}
           ${renderSubmittedFilesHtml(member, task, taskState)}
         </div>
@@ -755,6 +775,34 @@ function renderTemplateDownloadCardHtml(task, taskState) {
   }).join('');
 }
 
+function renderDirectDriveFallbackHtml(member, task, taskState) {
+  const targetUrl = (taskState && taskState.folderUrl) || APP_CONFIG.ROOT_DRIVE_URL;
+  const label = (taskState && taskState.folderUrl)
+    ? `เปิดโฟลเดอร์ข้อ ${task.code} ของ ${member.name}`
+    : 'เปิดโฟลเดอร์ Google Drive รวม';
+
+  return `
+    <div class="callout callout--danger callout--action" role="note">
+      <div class="callout__content">
+        <i data-lucide="alert-circle" class="icon-sm callout__icon"></i>
+        <div>
+          หากอัปโหลดผ่านหน้าเว็บใช้เวลานาน สามารถกดอัปโหลดไฟล์เข้าโฟลเดอร์ Google Drive โดยตรงได้ที่นี่
+        </div>
+      </div>
+      <a
+        href="${escapeAttr(targetUrl)}"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="callout__link-btn"
+      >
+        <i data-lucide="folder-up" class="icon-xs"></i>
+        <span>${escapeHtml(label)}</span>
+        <i data-lucide="external-link" class="icon-xs"></i>
+      </a>
+    </div>
+  `;
+}
+
 function renderTaskInputAreaHtml(member, task, taskState) {
   // Task 3: Upload OR Direct Text
   if (task.specialFeature === 'text') {
@@ -774,18 +822,18 @@ function renderTaskInputAreaHtml(member, task, taskState) {
     `;
   }
 
-  // Task 4: Browser Voice Recorder OR Upload Audio File
+  // Task 4: Upload Audio File (Default) OR Browser Voice Recorder
   if (task.specialFeature === 'audio-recorder') {
-    const activeTab = state.taskTabs.task_4 || 'record';
+    const activeTab = state.taskTabs.task_4 || 'upload';
     return `
       <div class="segmented" role="tablist">
-        <button type="button" class="segmented__btn ${activeTab === 'record' ? 'is-active' : ''}" data-task-key="task_4" data-task-tab="record">
-          <i data-lucide="mic" class="icon-xs"></i>
-          <span>อัดเสียงผ่านเว็บ</span>
-        </button>
         <button type="button" class="segmented__btn ${activeTab === 'upload' ? 'is-active' : ''}" data-task-key="task_4" data-task-tab="upload">
           <i data-lucide="upload" class="icon-xs"></i>
           <span>อัปโหลดไฟล์เสียง</span>
+        </button>
+        <button type="button" class="segmented__btn ${activeTab === 'record' ? 'is-active' : ''}" data-task-key="task_4" data-task-tab="record">
+          <i data-lucide="mic" class="icon-xs"></i>
+          <span>อัดเสียงผ่านเว็บ</span>
         </button>
       </div>
       ${activeTab === 'record' ? renderTask4RecorderPanelHtml(member, task, taskState) : renderDropzoneHtml(member, task, taskState)}
@@ -887,7 +935,7 @@ function renderTask4RecorderPanelHtml(member) {
     <div class="recorder-panel ${rec.status === 'recording' ? 'is-recording' : ''}" id="recorder-panel">
       <div class="recorder-script">
         <i data-lucide="quote" class="icon-xs" style="color: var(--primary);"></i>
-        <span>"I am ${escapeHtml(member.name)} [นามสกุล]"</span>
+        <span>"I am [ชื่อ นามสกุล]" (ใช้ชื่อ-นามสกุลจริง ไม่ใช่ชื่อเล่น)</span>
       </div>
 
       <div class="recorder-timer tabular" id="recorder-timer">${formatDuration(rec.status === 'recorded' ? rec.durationSec : rec.elapsedSec)}</div>

@@ -991,6 +991,46 @@ a {
   color: #92400E;
 }
 
+.callout--danger {
+  border-color: var(--danger-border);
+  background: var(--danger-bg);
+  color: var(--danger-fg);
+}
+
+.callout--action {
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+}
+
+.callout__content {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  flex: 1 1 260px;
+}
+
+.callout__link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid #FCA5A5;
+  background: #FFFFFF;
+  color: var(--danger-fg);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color var(--transition), border-color var(--transition);
+}
+
+.callout__link-btn:hover {
+  background: #FEE2E2;
+  border-color: #F87171;
+}
+
 .callout__icon {
   margin-top: 2px;
   flex-shrink: 0;
