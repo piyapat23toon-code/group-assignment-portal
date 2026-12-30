@@ -62,6 +62,10 @@ const els = {
   syncBtn: document.getElementById('sync-btn'),
   syncBtnIcon: document.getElementById('sync-btn-icon'),
   navDashboardBtn: document.getElementById('nav-dashboard-btn'),
+  mobileNavHome: document.getElementById('mobile-nav-home'),
+  mobileNavDashboard: document.getElementById('mobile-nav-dashboard'),
+  mobileNavSync: document.getElementById('mobile-nav-sync'),
+  mobileSyncIcon: document.getElementById('mobile-sync-icon'),
   loadingView: document.getElementById('loading-view'),
   errorView: document.getElementById('error-view'),
   errorViewMessage: document.getElementById('error-view-message'),
@@ -139,6 +143,16 @@ function bindGlobalEvents() {
     loadPortalData({ manual: true });
   });
 
+  if (els.mobileNavHome) {
+    els.mobileNavHome.addEventListener('click', () => navigate('home'));
+  }
+  if (els.mobileNavDashboard) {
+    els.mobileNavDashboard.addEventListener('click', () => navigate('dashboard'));
+  }
+  if (els.mobileNavSync) {
+    els.mobileNavSync.addEventListener('click', () => loadPortalData({ manual: true }));
+  }
+
   els.retryLoadBtn.addEventListener('click', () => {
     loadPortalData({ initial: true });
   });
@@ -213,6 +227,7 @@ async function loadPortalData({ initial = false, manual = false, silent = false 
 
   els.syncBtn.disabled = true;
   els.syncBtnIcon.classList.add('is-spinning');
+  if (els.mobileSyncIcon) els.mobileSyncIcon.classList.add('is-spinning');
 
   try {
     const data = await fetchPortalState();
@@ -254,6 +269,7 @@ async function loadPortalData({ initial = false, manual = false, silent = false 
     state.isSyncing = false;
     els.syncBtn.disabled = false;
     els.syncBtnIcon.classList.remove('is-spinning');
+    if (els.mobileSyncIcon) els.mobileSyncIcon.classList.remove('is-spinning');
     refreshIcons();
   }
 }
@@ -281,19 +297,24 @@ function getSelectedMember() {
 function render() {
   if (!state.portal) return;
 
-  // Update dashboard toggle button state
+  // Update dashboard toggle button & mobile bottom nav states
   if (state.view === 'dashboard') {
     els.navDashboardBtn.classList.add('is-active');
     els.navDashboardBtn.innerHTML = `
-      <i data-lucide="users" class="icon-sm"></i>
+      <i data-lucide="users" class="icon-sm" aria-hidden="true"></i>
       <span>เลือกชื่อสมาชิก</span>
     `;
   } else {
     els.navDashboardBtn.classList.remove('is-active');
     els.navDashboardBtn.innerHTML = `
-      <i data-lucide="layout-grid" class="icon-sm"></i>
+      <i data-lucide="layout-grid" class="icon-sm" aria-hidden="true"></i>
       <span>แดชบอร์ดภาพรวม</span>
     `;
+  }
+
+  if (els.mobileNavHome && els.mobileNavDashboard) {
+    els.mobileNavHome.classList.toggle('is-active', state.view !== 'dashboard');
+    els.mobileNavDashboard.classList.toggle('is-active', state.view === 'dashboard');
   }
 
   if (state.view === 'member') {
@@ -334,66 +355,79 @@ function renderHomeView() {
   const missingFolders = (state.portal.tasks || []).filter((t) => t.missing);
 
   els.viewRoot.innerHTML = `
-    <section class="page-header page-header--row">
-      <div>
-        <h1 class="page-header__title">เลือกชื่อสมาชิกเพื่อส่งงาน</h1>
-        <p class="page-header__desc">เลือกชื่อของคุณเพื่ออัปโหลดไฟล์งานเข้าโฟลเดอร์ Google Drive โดยไม่ต้องล็อกอิน</p>
-      </div>
-      ${totalMembers > 4 ? `
-        <div class="search-box">
-          <i data-lucide="search" class="icon-sm search-box__icon"></i>
-          <input
-            type="search"
-            id="member-search-input"
-            class="search-box__input"
-            placeholder="ค้นหาชื่อสมาชิก..."
-            value="${escapeAttr(state.memberSearch)}"
-          />
+    <div class="view-animate">
+      <section class="page-header page-header--row">
+        <div>
+          <span class="eyebrow"><i data-lucide="sparkles" class="icon-xs" aria-hidden="true"></i>Taste &amp; Tell Workspace</span>
+          <h1 class="page-header__title">เลือกชื่อสมาชิกเพื่อส่งงาน</h1>
+          <p class="page-header__desc">เลือกชื่อของคุณเพื่ออัปโหลดไฟล์งานเข้าโฟลเดอร์ Google Drive โดยไม่ต้องล็อกอิน</p>
+        </div>
+        ${totalMembers > 4 ? `
+          <div class="search-box">
+            <i data-lucide="search" class="icon-sm search-box__icon" aria-hidden="true"></i>
+            <input
+              type="search"
+              id="member-search-input"
+              class="search-box__input"
+              placeholder="ค้นหาชื่อสมาชิก..."
+              aria-label="ค้นหาชื่อสมาชิก"
+              value="${escapeAttr(state.memberSearch)}"
+            />
+          </div>
+        ` : ''}
+      </section>
+
+      ${missingFolders.length > 0 ? `
+        <div class="callout callout--warning" style="margin-bottom: 18px;">
+          <i data-lucide="alert-triangle" class="icon-sm callout__icon" aria-hidden="true"></i>
+          <div>
+            ไม่พบโฟลเดอร์งานหลักบางรายการใน Google Drive:
+            <strong>${missingFolders.map((f) => escapeHtml(f.folderName)).join(', ')}</strong>
+            — กรุณาตรวจสอบตัวสะกดใน <code>backend/Code.gs</code>
+          </div>
         </div>
       ` : ''}
-    </section>
 
-    ${missingFolders.length > 0 ? `
-      <div class="callout callout--warning" style="margin-bottom: 18px;">
-        <i data-lucide="alert-triangle" class="icon-sm callout__icon"></i>
-        <div>
-          ไม่พบโฟลเดอร์งานหลักบางรายการใน Google Drive:
-          <strong>${missingFolders.map((f) => escapeHtml(f.folderName)).join(', ')}</strong>
-          — กรุณาตรวจสอบตัวสะกดใน <code>backend/Code.gs</code>
+      <section class="overview-bento" aria-label="สรุปความคืบหน้ากลุ่ม">
+        <div class="ring-wrap">
+          ${renderProgressRingSvg(overallPercent, overallPercent === 100)}
+          <div>
+            <div style="font-family: var(--font-display); font-weight: 700; font-size: 16px; color: var(--ink);">ภาพรวมความคืบหน้ากลุ่ม</div>
+            <div style="font-size: 13.5px; color: var(--ink-secondary);">ซิงก์สถานะจริงจาก Google Drive</div>
+          </div>
         </div>
-      </div>
-    ` : ''}
-
-    <section class="summary-strip" aria-label="สรุปความคืบหน้ากลุ่ม">
-      <div class="stat-tile">
-        <div class="stat-tile__label">สมาชิกในกลุ่ม</div>
-        <div class="stat-tile__value tabular">${totalMembers}</div>
-        <div class="stat-tile__sub">คน</div>
-      </div>
-      <div class="stat-tile">
-        <div class="stat-tile__label">ส่งครบทุกข้อ</div>
-        <div class="stat-tile__value tabular">${fullyDoneCount}/${totalMembers}</div>
-        <div class="stat-tile__sub">คน</div>
-      </div>
-      <div class="stat-tile">
-        <div class="stat-tile__label">ความคืบหน้ารวม</div>
-        <div class="stat-tile__value tabular">${overallPercent}%</div>
-        <div class="stat-tile__sub tabular">${totalCompletedSlots}/${totalTaskSlots} รายการ</div>
-      </div>
-    </section>
-
-    ${filteredMembers.length === 0 ? `
-      <div class="state-card">
-        <p class="state-card__title">${totalMembers === 0 ? 'ยังไม่พบโฟลเดอร์ชื่อสมาชิกใน Google Drive' : 'ไม่พบชื่อสมาชิกที่ค้นหา'}</p>
-        <p class="state-card__desc">${totalMembers === 0
-          ? 'กรุณาสร้างโฟลเดอร์ย่อยชื่อสมาชิกภายในโฟลเดอร์งานหลักทั้ง 5 โฟลเดอร์ใน Google Drive แล้วกดซิงก์ข้อมูล'
-          : 'ลองตรวจสอบตัวสะกดหรือล้างคำค้นหา'}</p>
-      </div>
-    ` : `
-      <section class="member-grid" aria-label="รายชื่อสมาชิก">
-        ${filteredMembers.map((member) => renderMemberCardHtml(member)).join('')}
+        <div class="overview-bento__metrics">
+          <div class="metric-cell">
+            <div class="metric-cell__label">สมาชิกทั้งหมด</div>
+            <div class="metric-cell__value tabular">${totalMembers}</div>
+            <div class="metric-cell__sub">คน</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-cell__label">ส่งครบทุกข้อ</div>
+            <div class="metric-cell__value tabular">${fullyDoneCount}/${totalMembers}</div>
+            <div class="metric-cell__sub">คน</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-cell__label">ส่งแล้วรวม</div>
+            <div class="metric-cell__value tabular">${totalCompletedSlots}/${totalTaskSlots}</div>
+            <div class="metric-cell__sub">รายการ</div>
+          </div>
+        </div>
       </section>
-    `}
+
+      ${filteredMembers.length === 0 ? `
+        <div class="state-card">
+          <p class="state-card__title">${totalMembers === 0 ? 'ยังไม่พบโฟลเดอร์ชื่อสมาชิกใน Google Drive' : 'ไม่พบชื่อสมาชิกที่ค้นหา'}</p>
+          <p class="state-card__desc">${totalMembers === 0
+            ? 'กรุณาสร้างโฟลเดอร์ย่อยชื่อสมาชิกภายในโฟลเดอร์งานหลักทั้ง 5 โฟลเดอร์ใน Google Drive แล้วกดซิงก์ข้อมูล'
+            : 'ลองตรวจสอบตัวสะกดหรือล้างคำค้นหา'}</p>
+        </div>
+      ` : `
+        <section class="member-grid" aria-label="รายชื่อสมาชิก">
+          ${filteredMembers.map((member, idx) => renderMemberCardHtml(member, idx)).join('')}
+        </section>
+      `}
+    </div>
   `;
 
   // Bind search input
@@ -420,39 +454,42 @@ function renderHomeView() {
   });
 }
 
-function renderMemberCardHtml(member) {
+function renderMemberCardHtml(member, index = 0) {
   const isComplete = member.completedTasks === member.totalTasks;
   const pct = Math.round((member.completedTasks / member.totalTasks) * 100);
   const initials = getInitials(member.name);
+  const tintIdx = index % 6;
 
-  const dotsHtml = APP_CONFIG.TASKS.map((t) => {
+  const segmentsHtml = APP_CONFIG.TASKS.map((t) => {
     const taskState = member.tasks[t.key];
     const st = taskState ? taskState.status : 'pending';
-    const cls = st === 'complete' ? 'mini-dot--complete' : st === 'partial' ? 'mini-dot--partial' : '';
-    return `<span class="mini-dot ${cls}" title="ข้อ ${t.code} ${t.shortTitle}: ${statusLabelTh(st)}"></span>`;
+    const cls = st === 'complete' ? 'segment-bar--complete' : st === 'partial' ? 'segment-bar--partial' : '';
+    return `<span class="segment-bar ${cls}" title="ข้อ ${t.code} ${t.shortTitle}: ${statusLabelTh(st)}"></span>`;
   }).join('');
+
+  const remaining = member.totalTasks - member.completedTasks;
 
   return `
     <button type="button" class="member-card" data-select-member="${escapeAttr(member.name)}">
       <div class="member-card__top">
         <div class="member-card__identity">
-          <div class="avatar ${isComplete ? 'avatar--complete' : ''}">${escapeHtml(initials)}</div>
+          <div class="avatar ${isComplete ? 'avatar--complete' : `avatar--tint-${tintIdx}`}">${escapeHtml(initials)}</div>
           <div style="min-width: 0;">
             <h2 class="member-card__name">${escapeHtml(member.name)}</h2>
             <div class="member-card__meta tabular">ส่งแล้ว ${member.completedTasks}/${member.totalTasks} รายการ</div>
           </div>
         </div>
-        <i data-lucide="chevron-right" class="icon-md member-card__chevron"></i>
+        <span class="member-card__arrow" aria-hidden="true">
+          <i data-lucide="chevron-right" class="icon-sm"></i>
+        </span>
       </div>
 
-      <div class="progress-track" aria-hidden="true">
-        <div class="progress-fill ${isComplete ? 'progress-fill--complete' : ''}" style="width: ${pct}%"></div>
-      </div>
+      <div class="segment-track" aria-label="ความคืบหน้า 5 รายการ">${segmentsHtml}</div>
 
       <div class="member-card__footer">
-        <div class="mini-dots" aria-label="สถานะงาน 5 ข้อ">${dotsHtml}</div>
+        <span class="member-card__tasks-hint">${isComplete ? 'ส่งงานครบทุกรายการแล้ว' : `เหลืออีก ${remaining} รายการ`}</span>
         ${isComplete
-          ? `<span class="badge badge--complete"><i data-lucide="check" class="icon-xs"></i>ครบทั้งหมด</span>`
+          ? `<span class="badge badge--complete"><i data-lucide="check" class="icon-xs" aria-hidden="true"></i>ครบทั้งหมด</span>`
           : `<span class="badge ${member.completedTasks > 0 ? 'badge--partial' : 'badge--pending'} tabular">${pct}%</span>`
         }
       </div>
@@ -476,60 +513,85 @@ function renderMemberWorkspace(member) {
   const pct = Math.round((member.completedTasks / member.totalTasks) * 100);
   const isAllComplete = member.completedTasks === member.totalTasks;
 
-  els.viewRoot.innerHTML = `
-    <div class="workspace-nav">
-      <button type="button" id="back-to-members-btn" class="btn btn--ghost btn--sm">
-        <i data-lucide="arrow-left" class="icon-sm"></i>
-        <span>เปลี่ยนชื่อสมาชิก</span>
+  const stepPillsHtml = APP_CONFIG.TASKS.map((t) => {
+    const ts = member.tasks[t.key];
+    const st = ts ? ts.status : 'pending';
+    const cls = st === 'complete' ? 'step-pill--complete' : st === 'partial' ? 'step-pill--partial' : '';
+    const icon = st === 'complete' ? 'check' : st === 'partial' ? 'clock' : 'circle';
+    return `
+      <button type="button" class="step-pill ${cls}" data-jump-task="${t.key}">
+        <i data-lucide="${icon}" class="icon-xs" aria-hidden="true"></i>
+        <span>ข้อ ${escapeHtml(t.code)}</span>
       </button>
-      <span class="badge ${isAllComplete ? 'badge--complete' : 'badge--pending'} tabular">
-        ${isAllComplete ? 'ส่งครบทุกข้อแล้ว' : `เหลืออีก ${member.totalTasks - member.completedTasks} รายการ`}
-      </span>
-    </div>
+    `;
+  }).join('');
 
-    <section class="workspace-hero">
-      <div class="workspace-hero__top">
-        <div class="workspace-hero__identity">
-          <div class="avatar ${isAllComplete ? 'avatar--complete' : ''}">${escapeHtml(getInitials(member.name))}</div>
-          <div>
-            <h1 class="workspace-hero__title">${escapeHtml(member.name)}</h1>
-            <p class="workspace-hero__sub tabular">ความคืบหน้าส่วนตัว · ส่งครบแล้ว ${member.completedTasks} จาก ${member.totalTasks} รายการ (${pct}%)</p>
+  els.viewRoot.innerHTML = `
+    <div class="view-animate">
+      <div class="workspace-nav">
+        <button type="button" id="back-to-members-btn" class="btn btn--ghost btn--sm">
+          <i data-lucide="arrow-left" class="icon-sm" aria-hidden="true"></i>
+          <span>เปลี่ยนชื่อสมาชิก</span>
+        </button>
+        <span class="badge ${isAllComplete ? 'badge--complete' : 'badge--pending'} tabular">
+          ${isAllComplete ? 'ส่งครบทุกข้อแล้ว' : `เหลืออีก ${member.totalTasks - member.completedTasks} รายการ`}
+        </span>
+      </div>
+
+      <section class="workspace-hero">
+        <div class="workspace-hero__top">
+          <div class="workspace-hero__identity">
+            ${renderProgressRingSvg(pct, isAllComplete)}
+            <div>
+              <span class="eyebrow">Personal Workspace</span>
+              <h1 class="workspace-hero__title">${escapeHtml(member.name)}</h1>
+              <p class="workspace-hero__sub tabular">ส่งครบแล้ว ${member.completedTasks} จาก ${member.totalTasks} รายการ</p>
+            </div>
           </div>
         </div>
-      </div>
-      <div class="progress-track">
-        <div class="progress-fill ${isAllComplete ? 'progress-fill--complete' : ''}" style="width: ${pct}%"></div>
-      </div>
-    </section>
+        <div class="step-pills" aria-label="ทางลัดไปยังแต่ละข้อ">${stepPillsHtml}</div>
+      </section>
 
-    ${renderReferenceLinksHtml()}
+      ${renderReferenceLinksHtml()}
 
-    <div class="callout callout--danger callout--action" style="margin-bottom: 18px;" role="note">
-      <div class="callout__content">
-        <i data-lucide="alert-triangle" class="icon-sm callout__icon"></i>
-        <div>
-          <strong>แนะนำหากอัปโหลดใช้เวลานาน:</strong> โดยเฉพาะไฟล์วิดีโอขนาดใหญ่ หากอัปโหลดผ่านหน้าเว็บใช้เวลานาน สามารถกดอัปโหลดไฟล์เข้าโฟลเดอร์ Google Drive ของคุณโดยตรงได้ทันที (ระบบจะซิงก์สถานะให้อัตโนมัติ)
+      <div class="callout callout--danger callout--action" style="margin-bottom: 18px;" role="note">
+        <div class="callout__content">
+          <i data-lucide="alert-triangle" class="icon-sm callout__icon" aria-hidden="true"></i>
+          <div>
+            <strong>แนะนำหากอัปโหลดใช้เวลานาน:</strong> โดยเฉพาะไฟล์วิดีโอขนาดใหญ่ หากอัปโหลดผ่านหน้าเว็บใช้เวลานาน สามารถกดอัปโหลดไฟล์เข้าโฟลเดอร์ Google Drive ของคุณโดยตรงได้ทันที (ระบบจะซิงก์สถานะให้อัตโนมัติ)
+          </div>
         </div>
+        <a
+          href="${escapeAttr(APP_CONFIG.ROOT_DRIVE_URL)}"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="callout__link-btn"
+        >
+          <i data-lucide="folder-open" class="icon-xs" aria-hidden="true"></i>
+          <span>เปิด Google Drive รวม</span>
+          <i data-lucide="external-link" class="icon-xs" aria-hidden="true"></i>
+        </a>
       </div>
-      <a
-        href="${escapeAttr(APP_CONFIG.ROOT_DRIVE_URL)}"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="callout__link-btn"
-      >
-        <i data-lucide="folder-open" class="icon-xs"></i>
-        <span>เปิด Google Drive รวม</span>
-        <i data-lucide="external-link" class="icon-xs"></i>
-      </a>
-    </div>
 
-    <section class="task-list" aria-label="รายการส่งงานทั้ง 5 ข้อ">
-      ${APP_CONFIG.TASKS.map((task) => renderTaskCardHtml(member, task)).join('')}
-    </section>
+      <section class="task-list" aria-label="รายการส่งงานทั้ง 5 ข้อ">
+        ${APP_CONFIG.TASKS.map((task) => renderTaskCardHtml(member, task)).join('')}
+      </section>
+    </div>
   `;
 
   // Bind workspace interactions
   document.getElementById('back-to-members-btn').addEventListener('click', () => navigate('home'));
+
+  // Quick-jump task step pills
+  els.viewRoot.querySelectorAll('[data-jump-task]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = btn.getAttribute('data-jump-task');
+      state.openTasks.add(key);
+      render();
+      const targetEl = document.getElementById('card-' + key);
+      if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
 
   // Reference links placeholder guard
   els.viewRoot.querySelectorAll('[data-ref-placeholder]').forEach((link) => {
@@ -654,10 +716,15 @@ function renderReferenceLinksHtml() {
               title="${escapeAttr(item.description || item.label)}"
             >
               <span class="ref-link__left">
-                <i data-lucide="${escapeAttr(item.icon || 'link')}" class="icon-sm"></i>
-                <span class="ref-link__label">${escapeHtml(item.label)}</span>
+                <span class="ref-link__icon" aria-hidden="true">
+                  <i data-lucide="${escapeAttr(item.icon || 'link')}" class="icon-sm"></i>
+                </span>
+                <span style="min-width: 0;">
+                  <span class="ref-link__label">${escapeHtml(item.label)}</span>
+                  ${item.description ? `<span class="ref-link__sub">${escapeHtml(item.description)}</span>` : ''}
+                </span>
               </span>
-              <i data-lucide="external-link" class="icon-xs" style="color: var(--ink-muted);"></i>
+              <i data-lucide="external-link" class="icon-xs" style="color: var(--ink-muted);" aria-hidden="true"></i>
             </a>
           `;
         }).join('')}
@@ -683,11 +750,22 @@ function renderTaskCardHtml(member, task) {
 
   const statusBadgeHtml = renderStatusBadgeHtml(taskState.status, taskState.count, task.requiredCount);
 
+  const statusClass = taskState.status === 'complete'
+    ? 'task-card--complete'
+    : taskState.status === 'partial'
+      ? 'task-card--partial'
+      : '';
+  const iconStatusClass = taskState.status === 'complete'
+    ? 'task-icon--complete'
+    : taskState.status === 'partial'
+      ? 'task-icon--partial'
+      : '';
+
   return `
-    <article class="task-card ${isOpen ? 'is-open' : ''}" id="card-${task.key}">
+    <article class="task-card ${statusClass} ${isOpen ? 'is-open' : ''}" id="card-${task.key}">
       <button type="button" class="task-card__header" data-toggle-task="${task.key}" aria-expanded="${isOpen}">
         <div class="task-card__left">
-          <div class="task-icon ${isComplete ? 'task-icon--complete' : ''}">
+          <div class="task-icon ${iconStatusClass}" aria-hidden="true">
             <i data-lucide="${escapeAttr(task.icon)}" class="icon-md"></i>
           </div>
           <div style="min-width: 0;">
@@ -1504,101 +1582,127 @@ function renderDashboard() {
   const overallPct = totalSlots > 0 ? Math.round((completedSlots / totalSlots) * 100) : 0;
 
   els.viewRoot.innerHTML = `
-    <section class="page-header page-header--row">
-      <div>
-        <h1 class="page-header__title">แดชบอร์ดติดตามงานกลุ่ม</h1>
-        <p class="page-header__desc">ซิงก์ข้อมูลตรงจาก Google Drive · คลิกที่ช่องสถานะเพื่อเปิดดูไฟล์ที่ส่งแล้ว</p>
-      </div>
-      <div class="dashboard-actions">
-        <button type="button" id="preview-reminder-btn" class="btn btn--secondary">
-          <i data-lucide="file-text" class="icon-sm"></i>
-          <span>ดูข้อความสรุป</span>
-        </button>
-        <button type="button" id="copy-reminder-btn" class="btn btn--primary">
-          <i data-lucide="copy" class="icon-sm"></i>
-          <span>คัดลอกสรุปคนค้างส่ง</span>
-        </button>
-      </div>
-    </section>
+    <div class="view-animate">
+      <section class="page-header page-header--row">
+        <div>
+          <span class="eyebrow"><i data-lucide="activity" class="icon-xs" aria-hidden="true"></i>Live Group Matrix</span>
+          <h1 class="page-header__title">แดชบอร์ดติดตามงานกลุ่ม</h1>
+          <p class="page-header__desc">ซิงก์ข้อมูลตรงจาก Google Drive · คลิกที่ช่องสถานะเพื่อเปิดดูไฟล์ที่ส่งแล้ว</p>
+        </div>
+        <div class="dashboard-actions">
+          <button type="button" id="preview-reminder-btn" class="btn btn--secondary">
+            <i data-lucide="file-text" class="icon-sm" aria-hidden="true"></i>
+            <span>ดูข้อความสรุป</span>
+          </button>
+          <button type="button" id="copy-reminder-btn" class="btn btn--primary">
+            <i data-lucide="copy" class="icon-sm" aria-hidden="true"></i>
+            <span>คัดลอกสรุปคนค้างส่ง</span>
+          </button>
+        </div>
+      </section>
 
-    <section class="summary-strip">
-      <div class="stat-tile">
-        <div class="stat-tile__label">ส่งครบทุกข้อ</div>
-        <div class="stat-tile__value tabular">${fullyComplete}/${totalMembers}</div>
-        <div class="stat-tile__sub">สมาชิก</div>
-      </div>
-      <div class="stat-tile">
-        <div class="stat-tile__label">ความคืบหน้ารวม</div>
-        <div class="stat-tile__value tabular">${overallPct}%</div>
-        <div class="stat-tile__sub tabular">${completedSlots}/${totalSlots} รายการ</div>
-      </div>
-      <div class="stat-tile">
-        <div class="stat-tile__label">รายการที่ยังค้าง</div>
-        <div class="stat-tile__value tabular">${pendingSlots}</div>
-        <div class="stat-tile__sub">รายการ</div>
-      </div>
-    </section>
+      <section class="overview-bento" aria-label="สรุปตัวเลขแดชบอร์ด">
+        <div class="ring-wrap">
+          ${renderProgressRingSvg(overallPct, overallPct === 100)}
+          <div>
+            <div style="font-family: var(--font-display); font-weight: 700; font-size: 16px; color: var(--ink);">ความคืบหน้าทั้งกลุ่ม</div>
+            <div style="font-size: 13.5px; color: var(--ink-secondary);" class="tabular">${completedSlots} จาก ${totalSlots} รายการ</div>
+          </div>
+        </div>
+        <div class="overview-bento__metrics">
+          <div class="metric-cell">
+            <div class="metric-cell__label">ส่งครบทุกข้อ</div>
+            <div class="metric-cell__value tabular">${fullyComplete}/${totalMembers}</div>
+            <div class="metric-cell__sub">สมาชิก</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-cell__label">ส่งแล้ว</div>
+            <div class="metric-cell__value tabular">${completedSlots}</div>
+            <div class="metric-cell__sub">รายการ</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-cell__label">ยังค้างส่ง</div>
+            <div class="metric-cell__value tabular">${pendingSlots}</div>
+            <div class="metric-cell__sub">รายการ</div>
+          </div>
+        </div>
+      </section>
 
-    ${members.length === 0 ? `
-      <div class="state-card">
-        <p class="state-card__title">ยังไม่มีข้อมูลสมาชิก</p>
-        <p class="state-card__desc">ตรวจสอบโฟลเดอร์ย่อยชื่อสมาชิกภายใน Google Drive แล้วกดซิงก์ข้อมูล</p>
-      </div>
-    ` : `
-      <section class="matrix-card" aria-label="ตารางสถานะการส่งงานของกลุ่ม">
-        <div class="matrix-scroll">
-          <table class="matrix-table">
-            <thead>
-              <tr>
-                <th>สมาชิก</th>
-                ${APP_CONFIG.TASKS.map((t) => `
-                  <th title="${escapeAttr(t.title)}">
-                    <div>ข้อ ${escapeHtml(t.code)}</div>
-                    <div style="font-weight: 400; color: var(--ink-muted); font-size: 11.5px;">${escapeHtml(t.shortTitle)}</div>
-                  </th>
-                `).join('')}
-              </tr>
-            </thead>
-            <tbody>
-              ${members.map((member) => `
+      ${members.length === 0 ? `
+        <div class="state-card">
+          <p class="state-card__title">ยังไม่มีข้อมูลสมาชิก</p>
+          <p class="state-card__desc">ตรวจสอบโฟลเดอร์ย่อยชื่อสมาชิกภายใน Google Drive แล้วกดซิงก์ข้อมูล</p>
+        </div>
+      ` : `
+        <section class="matrix-card" aria-label="ตารางสถานะการส่งงานของกลุ่ม">
+          <div class="matrix-scroll">
+            <table class="matrix-table">
+              <thead>
                 <tr>
-                  <td>
-                    <button type="button" class="matrix-member-btn" data-open-member="${escapeAttr(member.name)}">
-                      <span class="matrix-member-btn__name">${escapeHtml(member.name)}</span>
-                      <span class="matrix-member-btn__sub tabular">ครบ ${member.completedTasks}/${member.totalTasks} รายการ</span>
-                    </button>
-                  </td>
-                  ${APP_CONFIG.TASKS.map((task) => {
-                    const ts = member.tasks[task.key] || { count: 0, requiredCount: task.requiredCount, status: 'pending', files: [] };
+                  <th>สมาชิก</th>
+                  ${APP_CONFIG.TASKS.map((t) => {
+                    const doneInTask = members.filter((m) => m.tasks[t.key] && m.tasks[t.key].status === 'complete').length;
                     return `
-                      <td class="matrix-cell">
-                        <button
-                          type="button"
-                          class="matrix-cell-btn matrix-cell-btn--${ts.status} tabular"
-                          data-inspect-member="${escapeAttr(member.name)}"
-                          data-inspect-task="${task.key}"
-                        >
-                          ${renderMatrixCellContent(ts.status, ts.count, task.requiredCount)}
-                        </button>
-                      </td>
+                      <th title="${escapeAttr(t.title)}">
+                        <div>ข้อ ${escapeHtml(t.code)}</div>
+                        <div style="font-weight: 500; color: var(--ink-muted); font-size: 12px;">${escapeHtml(t.shortTitle)}</div>
+                        <span class="matrix-col-stat tabular">${doneInTask}/${totalMembers} คน</span>
+                      </th>
                     `;
                   }).join('')}
                 </tr>
-              `).join('')}
-            </tbody>
-          </table>
-        </div>
-
-        <div class="matrix-legend">
-          <div class="matrix-legend__items">
-            <span class="legend-item"><span class="legend-swatch legend-swatch--complete"></span>ครบแล้ว</span>
-            <span class="legend-item"><span class="legend-swatch legend-swatch--partial"></span>ส่งบางส่วน</span>
-            <span class="legend-item"><span class="legend-swatch legend-swatch--pending"></span>ยังไม่ส่ง</span>
+              </thead>
+              <tbody>
+                ${members.map((member) => {
+                  const dotCls = member.completedTasks === member.totalTasks
+                    ? 'matrix-member-dot--complete'
+                    : member.completedTasks > 0
+                      ? 'matrix-member-dot--partial'
+                      : '';
+                  return `
+                    <tr>
+                      <td>
+                        <button type="button" class="matrix-member-btn" data-open-member="${escapeAttr(member.name)}">
+                          <span class="matrix-member-dot ${dotCls}" aria-hidden="true"></span>
+                          <span>
+                            <span class="matrix-member-btn__name">${escapeHtml(member.name)}</span>
+                            <span class="matrix-member-btn__sub tabular">ครบ ${member.completedTasks}/${member.totalTasks} รายการ</span>
+                          </span>
+                        </button>
+                      </td>
+                      ${APP_CONFIG.TASKS.map((task) => {
+                        const ts = member.tasks[task.key] || { count: 0, requiredCount: task.requiredCount, status: 'pending', files: [] };
+                        return `
+                          <td class="matrix-cell">
+                            <button
+                              type="button"
+                              class="matrix-cell-btn matrix-cell-btn--${ts.status} tabular"
+                              data-inspect-member="${escapeAttr(member.name)}"
+                              data-inspect-task="${task.key}"
+                            >
+                              ${renderMatrixCellContent(ts.status, ts.count, task.requiredCount)}
+                            </button>
+                          </td>
+                        `;
+                      }).join('')}
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
           </div>
-          <span>เลื่อนตารางแนวนอนได้บนมือถือ</span>
-        </div>
-      </section>
-    `}
+
+          <div class="matrix-legend">
+            <div class="matrix-legend__items">
+              <span class="legend-item"><span class="legend-swatch legend-swatch--complete"></span>ครบแล้ว</span>
+              <span class="legend-item"><span class="legend-swatch legend-swatch--partial"></span>ส่งบางส่วน</span>
+              <span class="legend-item"><span class="legend-swatch legend-swatch--pending"></span>ยังไม่ส่ง</span>
+            </div>
+            <span>เลื่อนตารางแนวนอนได้บนมือถือ</span>
+          </div>
+        </section>
+      `}
+    </div>
   `;
 
   // Bind Copy Reminder button
@@ -1824,6 +1928,9 @@ function closeModal() {
 }
 
 function showToast(message, type = 'info') {
+  if (type === 'success' && typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+    try { navigator.vibrate(10); } catch (_) {}
+  }
   const toast = document.createElement('div');
   toast.className = `toast ${type === 'success' ? 'toast--success' : type === 'error' ? 'toast--error' : ''}`;
   const iconName = type === 'success' ? 'check-circle-2' : type === 'error' ? 'alert-circle' : 'info';
@@ -1844,6 +1951,29 @@ function showToast(message, type = 'info') {
 // =============================================================================
 // UTILITY FUNCTIONS
 // =============================================================================
+function renderProgressRingSvg(percent, isComplete = false) {
+  const clamped = Math.max(0, Math.min(100, Number(percent || 0)));
+  const r = 30;
+  const c = 2 * Math.PI * r;
+  const offset = c * (1 - clamped / 100);
+  return `
+    <div class="progress-ring" aria-label="ความคืบหน้า ${clamped}%">
+      <svg viewBox="0 0 74 74" aria-hidden="true">
+        <circle class="progress-ring__track" cx="37" cy="37" r="${r}"></circle>
+        <circle
+          class="progress-ring__fill ${isComplete ? 'progress-ring__fill--complete' : ''}"
+          cx="37"
+          cy="37"
+          r="${r}"
+          stroke-dasharray="${c.toFixed(2)}"
+          stroke-dashoffset="${offset.toFixed(2)}"
+        ></circle>
+      </svg>
+      <span class="progress-ring__label tabular">${clamped}%</span>
+    </div>
+  `;
+}
+
 function renderStatusBadgeHtml(status, count, requiredCount) {
   if (status === 'complete') {
     return `<span class="badge badge--complete"><i data-lucide="check" class="icon-xs"></i>ครบแล้ว</span>`;

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#F8FAFC" />
+  <meta name="theme-color" content="#F7F8FA" />
   <title>Taste &amp; Tell — ระบบส่งไฟล์งานกลุ่ม</title>
   <meta
     name="description"
@@ -49,29 +49,29 @@
     content="https://piyapat23toon-code.github.io/group-assignment-portal/assets/og-preview.jpg"
   />
 
-  <!-- Typography: IBM Plex Sans Thai + Inter -->
+  <!-- Typography: Plus Jakarta Sans + IBM Plex Sans Thai (UI/UX Pro Max Swiss Pairing) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
     rel="stylesheet"
   />
 
-  <!-- Lucide Icons (Minimal thin-stroke icon set) -->
+  <!-- Lucide Icons (Consistent 1.75px stroke vector icon set) -->
   <script defer src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
 
   <link rel="stylesheet" href="./css/styles.css" />
 </head>
 <body>
-  <!-- Demo Mode / Environment Notice Banner (hidden when connected to live Apps Script) -->
+  <!-- Demo Mode / Environment Notice Banner -->
   <div id="env-banner" class="env-banner hidden" role="status">
     <div class="container env-banner__inner">
       <div class="env-banner__text">
-        <i data-lucide="info" class="icon-sm"></i>
+        <i data-lucide="info" class="icon-sm" aria-hidden="true"></i>
         <span id="env-banner-message"></span>
       </div>
-      <button type="button" id="env-banner-close" class="icon-btn icon-btn--ghost" aria-label="ปิดแถบแจ้งเตือน">
-        <i data-lucide="x" class="icon-sm"></i>
+      <button type="button" id="env-banner-close" class="icon-btn" aria-label="ปิดแถบแจ้งเตือน">
+        <i data-lucide="x" class="icon-sm" aria-hidden="true"></i>
       </button>
     </div>
   </div>
@@ -81,7 +81,7 @@
     <div class="container topbar__inner">
       <button type="button" id="brand-home-btn" class="brand" aria-label="กลับหน้าแรก">
         <span class="brand__mark" aria-hidden="true">
-          <i data-lucide="folder-up" class="icon-md"></i>
+          <img src="./assets/og-preview.jpg" alt="" class="brand__logo-img" />
         </span>
         <span class="brand__text">
           <span id="portal-title" class="brand__title">ระบบส่งไฟล์งานกลุ่ม</span>
@@ -89,22 +89,23 @@
         </span>
       </button>
 
-      <div class="topbar__actions">
+      <nav class="topbar__actions" aria-label="การนำทางหลัก">
         <button
           type="button"
           id="sync-btn"
           class="btn btn--ghost btn--icon-only-mobile"
           title="ซิงก์ข้อมูลล่าสุดจาก Google Drive"
+          aria-label="ซิงก์ข้อมูลล่าสุดจาก Google Drive"
         >
-          <i data-lucide="refresh-cw" class="icon-sm" id="sync-btn-icon"></i>
+          <i data-lucide="refresh-cw" class="icon-sm" id="sync-btn-icon" aria-hidden="true"></i>
           <span class="btn__label">ซิงก์ข้อมูล</span>
         </button>
 
-        <button type="button" id="nav-dashboard-btn" class="btn btn--secondary">
-          <i data-lucide="layout-grid" class="icon-sm"></i>
+        <button type="button" id="nav-dashboard-btn" class="btn btn--secondary topbar__desktop-nav">
+          <i data-lucide="layout-grid" class="icon-sm" aria-hidden="true"></i>
           <span>แดชบอร์ดภาพรวม</span>
         </button>
-      </div>
+      </nav>
     </div>
   </header>
 
@@ -114,31 +115,41 @@
     <div id="deadline-banner" class="deadline-banner hidden" role="alert">
       <div class="deadline-banner__left">
         <span class="deadline-dot" aria-hidden="true"></span>
-        <i data-lucide="calendar-clock" class="icon-sm deadline-banner__icon"></i>
+        <i data-lucide="calendar-clock" class="icon-sm deadline-banner__icon" aria-hidden="true"></i>
         <span id="deadline-banner-text" class="deadline-banner__text">ส่งได้จนถึงวันที่ 1 มกราคม 2570</span>
       </div>
       <span id="deadline-banner-greeting" class="deadline-banner__greeting">
-        <i data-lucide="sparkles" class="icon-xs"></i>
+        <i data-lucide="sparkles" class="icon-xs" aria-hidden="true"></i>
         <span>สวัสดีปีใหม่ 2570</span>
       </span>
     </div>
 
-    <!-- Initial Loading Skeleton -->
-    <div id="loading-view" class="state-card">
-      <div class="spinner" aria-hidden="true"></div>
-      <p class="state-card__title">กำลังซิงก์ข้อมูลจาก Google Drive...</p>
-      <p class="state-card__desc">ตรวจสอบรายชื่อสมาชิกและรายการไฟล์ที่ส่งแล้วแบบเรียลไทม์</p>
+    <!-- Skeleton Loading State (Prevents CLS while Drive syncs) -->
+    <div id="loading-view" class="skeleton-layout" aria-busy="true" aria-label="กำลังโหลดข้อมูลจาก Google Drive">
+      <div class="skeleton-hero">
+        <div class="skeleton-line skeleton-line--sm"></div>
+        <div class="skeleton-line skeleton-line--lg"></div>
+        <div class="skeleton-line skeleton-line--md"></div>
+      </div>
+      <div class="skeleton-grid">
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+      </div>
     </div>
 
     <!-- Error State -->
     <div id="error-view" class="state-card hidden">
       <div class="state-card__icon state-card__icon--danger">
-        <i data-lucide="alert-circle" class="icon-lg"></i>
+        <i data-lucide="alert-circle" class="icon-lg" aria-hidden="true"></i>
       </div>
       <p class="state-card__title">ไม่สามารถเชื่อมต่อ Google Drive ได้</p>
       <p id="error-view-message" class="state-card__desc"></p>
       <button type="button" id="retry-load-btn" class="btn btn--primary">
-        <i data-lucide="refresh-cw" class="icon-sm"></i>
+        <i data-lucide="refresh-cw" class="icon-sm" aria-hidden="true"></i>
         <span>ลองใหม่อีกครั้ง</span>
       </button>
     </div>
@@ -149,14 +160,30 @@
 
   <!-- Footer -->
   <footer class="footer container">
-    <span id="sync-timestamp" class="footer__meta">ยังไม่ได้ซิงก์ข้อมูล</span>
+    <span id="sync-timestamp" class="footer__meta">กำลังเชื่อมต่อ Google Drive...</span>
     <a id="footer-drive-link" href="#" target="_blank" rel="noopener noreferrer" class="footer__link">
       <span>เปิด Google Drive หลัก</span>
-      <i data-lucide="external-link" class="icon-xs"></i>
+      <i data-lucide="external-link" class="icon-xs" aria-hidden="true"></i>
     </a>
   </footer>
 
-  <!-- Modal Container (Dashboard File Inspector / Reminder Preview / Delete Confirm) -->
+  <!-- Mobile Bottom Navigation Bar (Thumb-zone, safe-area compliant, <= 3 items) -->
+  <nav class="mobile-nav" aria-label="แถบนำทางมือถือ">
+    <button type="button" id="mobile-nav-home" class="mobile-nav__item is-active">
+      <i data-lucide="users" class="icon-md" aria-hidden="true"></i>
+      <span>สมาชิก</span>
+    </button>
+    <button type="button" id="mobile-nav-dashboard" class="mobile-nav__item">
+      <i data-lucide="layout-grid" class="icon-md" aria-hidden="true"></i>
+      <span>แดชบอร์ด</span>
+    </button>
+    <button type="button" id="mobile-nav-sync" class="mobile-nav__item">
+      <i data-lucide="refresh-cw" class="icon-md" id="mobile-sync-icon" aria-hidden="true"></i>
+      <span>ซิงก์ Drive</span>
+    </button>
+  </nav>
+
+  <!-- Modal Container -->
   <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal" role="document">
       <div class="modal__header">
@@ -165,7 +192,7 @@
           <p id="modal-subtitle" class="modal__subtitle hidden"></p>
         </div>
         <button type="button" id="modal-close-btn" class="icon-btn" aria-label="ปิดหน้าต่าง">
-          <i data-lucide="x" class="icon-md"></i>
+          <i data-lucide="x" class="icon-md" aria-hidden="true"></i>
         </button>
       </div>
       <div id="modal-body" class="modal__body"></div>
