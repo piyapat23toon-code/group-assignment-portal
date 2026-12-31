@@ -60,7 +60,7 @@
   <!-- Lucide Icons (Consistent 1.75px stroke vector icon set) -->
   <script defer src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
 
-  <link rel="stylesheet" href="./css/styles.css?v=20261231b" />
+  <link rel="stylesheet" href="./css/styles.css?v=20261231c" />
 </head>
 <body>
   <!-- Demo Mode / Environment Notice Banner -->
@@ -117,20 +117,36 @@
         <span class="deadline-dot"></span>
         <i data-lucide="calendar-clock" class="icon-sm deadline-banner__icon"></i>
       </div>
-      <div class="deadline-marquee" aria-label="ส่งได้จนถึงวันที่ 1 มกราคม 2570 เวลา 20.00 น.">
+      <div class="deadline-marquee" aria-label="ส่งได้จนถึงวันที่ 1 มกราคม 2570 เวลา 20.00 น. — สวัสดีปีใหม่ 2570 ขอให้ทุกคนมีความสุข ความเจริญ">
         <div class="deadline-marquee__track">
-          <span class="deadline-marquee__item">
-            <span id="deadline-banner-text" class="deadline-banner__text">ส่งได้จนถึงวันที่ 1 มกราคม 2570 เวลา 20.00 น.</span>
-            <span class="deadline-marquee__sep" aria-hidden="true">•</span>
-            <span class="deadline-banner__text">สวัสดีปีใหม่ 2570 ขอให้ส่งงานครบทุกคน</span>
-            <span class="deadline-marquee__sep" aria-hidden="true">•</span>
-          </span>
-          <span class="deadline-marquee__item" aria-hidden="true">
-            <span data-deadline-clone class="deadline-banner__text">ส่งได้จนถึงวันที่ 1 มกราคม 2570 เวลา 20.00 น.</span>
-            <span class="deadline-marquee__sep">•</span>
-            <span class="deadline-banner__text">สวัสดีปีใหม่ 2570 ขอให้ส่งงานครบทุกคน</span>
-            <span class="deadline-marquee__sep">•</span>
-          </span>
+          <div class="deadline-marquee__group">
+            <span class="deadline-marquee__item">
+              <span id="deadline-banner-text" data-deadline-text class="deadline-banner__text">ส่งได้จนถึงวันที่ 1 มกราคม 2570 เวลา 20.00 น.</span>
+              <span class="deadline-marquee__sep" aria-hidden="true">•</span>
+              <span data-greeting-text class="deadline-banner__text">สวัสดีปีใหม่ 2570 ขอให้ทุกคนมีความสุข ความเจริญ</span>
+              <span class="deadline-marquee__sep" aria-hidden="true">•</span>
+            </span>
+            <span class="deadline-marquee__item" aria-hidden="true">
+              <span data-deadline-text class="deadline-banner__text">ส่งได้จนถึงวันที่ 1 มกราคม 2570 เวลา 20.00 น.</span>
+              <span class="deadline-marquee__sep">•</span>
+              <span data-greeting-text class="deadline-banner__text">สวัสดีปีใหม่ 2570 ขอให้ทุกคนมีความสุข ความเจริญ</span>
+              <span class="deadline-marquee__sep">•</span>
+            </span>
+          </div>
+          <div class="deadline-marquee__group" aria-hidden="true">
+            <span class="deadline-marquee__item">
+              <span data-deadline-text class="deadline-banner__text">ส่งได้จนถึงวันที่ 1 มกราคม 2570 เวลา 20.00 น.</span>
+              <span class="deadline-marquee__sep">•</span>
+              <span data-greeting-text class="deadline-banner__text">สวัสดีปีใหม่ 2570 ขอให้ทุกคนมีความสุข ความเจริญ</span>
+              <span class="deadline-marquee__sep">•</span>
+            </span>
+            <span class="deadline-marquee__item">
+              <span data-deadline-text class="deadline-banner__text">ส่งได้จนถึงวันที่ 1 มกราคม 2570 เวลา 20.00 น.</span>
+              <span class="deadline-marquee__sep">•</span>
+              <span data-greeting-text class="deadline-banner__text">สวัสดีปีใหม่ 2570 ขอให้ทุกคนมีความสุข ความเจริญ</span>
+              <span class="deadline-marquee__sep">•</span>
+            </span>
+          </div>
         </div>
       </div>
     </div>
@@ -215,6 +231,6 @@
   <div id="toast-container" class="toast-container" aria-live="assertive" aria-atomic="true"></div>
 
   <!-- Application Entry Module -->
-  <script type="module" src="./js/app.js?v=20261231b"></script>
+  <script type="module" src="./js/app.js?v=20261231c"></script>
 </body>
 </html>

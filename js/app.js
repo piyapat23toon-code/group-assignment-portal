@@ -3,7 +3,7 @@
  * Group Assignment Submission Portal — Main SPA Controller
  * =============================================================================
  */
-import { APP_CONFIG } from '../config.js?v=20261231a';
+import { APP_CONFIG } from '../config.js?v=20261231c';
 import {
   isDemoMode,
   fetchPortalState,
@@ -101,15 +101,18 @@ function init() {
 function setupDeadlineBanner() {
   const cfg = APP_CONFIG.DEADLINE_BANNER;
   if (!cfg || !cfg.enabled || !els.deadlineBanner) return;
-  const text = cfg.deadlineText || 'ส่งได้จนถึงวันที่ 1 มกราคม 2570 เวลา 20.00 น.';
-  if (els.deadlineBannerText) {
-    els.deadlineBannerText.textContent = text;
-  }
-  els.deadlineBanner.querySelectorAll('[data-deadline-clone]').forEach((el) => {
-    el.textContent = text;
+  const deadlineText = cfg.deadlineText || 'ส่งได้จนถึงวันที่ 1 มกราคม 2570 เวลา 20.00 น.';
+  const greetingText = cfg.greetingText || 'สวัสดีปีใหม่ 2570 ขอให้ทุกคนมีความสุข ความเจริญ';
+
+  els.deadlineBanner.querySelectorAll('[data-deadline-text]').forEach((el) => {
+    el.textContent = deadlineText;
   });
+  els.deadlineBanner.querySelectorAll('[data-greeting-text]').forEach((el) => {
+    el.textContent = greetingText;
+  });
+
   const marqueeEl = els.deadlineBanner.querySelector('.deadline-marquee');
-  if (marqueeEl) marqueeEl.setAttribute('aria-label', text);
+  if (marqueeEl) marqueeEl.setAttribute('aria-label', `${deadlineText} — ${greetingText}`);
   els.deadlineBanner.classList.remove('hidden');
 }
 

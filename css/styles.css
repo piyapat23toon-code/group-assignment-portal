@@ -324,7 +324,13 @@ a {
   align-items: center;
   width: max-content;
   will-change: transform;
-  animation: deadline-marquee-scroll 16s linear infinite;
+  animation: deadline-marquee-scroll 28s linear infinite;
+}
+
+.deadline-marquee__group {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
 }
 
 .deadline-banner:hover .deadline-marquee__track,
