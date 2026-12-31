@@ -353,28 +353,10 @@ a {
   letter-spacing: -0.01em;
 }
 
-.deadline-banner__greeting {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 12px;
-  border-radius: var(--radius-pill);
-  background: #FFFBEB;
-  border: 1px solid #FCD34D;
-  color: #92400E;
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
 @media (max-width: 520px) {
   .deadline-banner {
     padding: 10px 12px;
     gap: 8px;
-  }
-  .deadline-banner__greeting {
-    display: none;
   }
 }
 

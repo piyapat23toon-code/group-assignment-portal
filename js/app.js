@@ -55,7 +55,6 @@ const els = {
   envBannerClose: document.getElementById('env-banner-close'),
   deadlineBanner: document.getElementById('deadline-banner'),
   deadlineBannerText: document.getElementById('deadline-banner-text'),
-  deadlineBannerGreeting: document.getElementById('deadline-banner-greeting'),
   brandHomeBtn: document.getElementById('brand-home-btn'),
   portalTitle: document.getElementById('portal-title'),
   portalSubtitle: document.getElementById('portal-subtitle'),
@@ -111,10 +110,6 @@ function setupDeadlineBanner() {
   });
   const marqueeEl = els.deadlineBanner.querySelector('.deadline-marquee');
   if (marqueeEl) marqueeEl.setAttribute('aria-label', text);
-  if (els.deadlineBannerGreeting) {
-    const labelSpan = els.deadlineBannerGreeting.querySelector('span');
-    if (labelSpan) labelSpan.textContent = cfg.greetingText || 'สวัสดีปีใหม่ 2570';
-  }
   els.deadlineBanner.classList.remove('hidden');
 }
 
