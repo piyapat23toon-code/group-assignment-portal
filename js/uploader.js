@@ -11,8 +11,8 @@
  * 4. Automatically retries transient network / 5xx failures and queries Google Drive
  *    for the exact received byte offset (Content-Range query header).
  */
-import { APP_CONFIG } from '../config.js';
-import { initResumableUpload, addDemoFile } from './api.js';
+import { APP_CONFIG } from '../config.js?v=20261231d';
+import { initResumableUpload, addDemoFile } from './api.js?v=20261231d';
 
 const MIN_CHUNK_UNIT = 256 * 1024; // 256 KiB — Google Drive API alignment rule
 const MAX_RETRIES = 4;

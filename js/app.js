@@ -3,16 +3,16 @@
  * Group Assignment Submission Portal — Main SPA Controller
  * =============================================================================
  */
-import { APP_CONFIG } from '../config.js?v=20261231c';
+import { APP_CONFIG } from '../config.js?v=20261231d';
 import {
   isDemoMode,
   fetchPortalState,
   saveTextSubmission,
   trashSubmittedFile,
   buildDriveDownloadUrl
-} from './api.js';
-import { uploadFileResumable } from './uploader.js';
-import { VoiceRecorder, isRecordingSupported } from './recorder.js';
+} from './api.js?v=20261231d';
+import { uploadFileResumable } from './uploader.js?v=20261231d';
+import { VoiceRecorder, isRecordingSupported } from './recorder.js?v=20261231d';
 
 // =============================================================================
 // APPLICATION STATE
@@ -176,6 +176,17 @@ function bindGlobalEvents() {
     parseHashRoute();
     render();
   });
+
+  // Warn user if closing/reloading page while a file upload is actively running
+  window.addEventListener('beforeunload', (e) => {
+    const hasActiveUpload = Object.values(state.uploads).some((queue) =>
+      Array.isArray(queue) && queue.some((u) => u.status === 'uploading')
+    );
+    if (hasActiveUpload) {
+      e.preventDefault();
+      e.returnValue = '';
+    }
+  });
 }
 
 // =============================================================================
@@ -195,6 +206,7 @@ function parseHashRoute() {
         cleanupRecorder();
         state.selectedMemberName = decoded;
         state.openTasks.clear();
+        state.textDrafts.text = '';
       }
       state.view = 'member';
       return;
@@ -253,7 +265,13 @@ async function loadPortalData({ initial = false, manual = false, silent = false 
       state.selectedMemberName = null;
     }
 
-    render();
+    // Avoid interrupting user if they are actively recording audio or typing in Task 3 during a silent background sync
+    const isActivelyRecording = state.recorder.status === 'recording';
+    const activeEl = document.activeElement;
+    const isTypingInTask3 = Boolean(activeEl && activeEl.id === 'task3-textarea');
+    if (!(silent && (isActivelyRecording || isTypingInTask3))) {
+      render();
+    }
 
     if (manual && !silent) {
       showToast('ซิงก์ข้อมูลล่าสุดจาก Google Drive เรียบร้อยแล้ว', 'success');
@@ -1540,8 +1558,8 @@ function cleanupRecorder() {
 // =============================================================================
 function confirmTrashFile(memberName, taskKey, fileId, fileName) {
   openModal({
-    title: 'ยืนยันการลบไฟล์',
-    subtitle: 'ไฟล์จะถูกย้ายไปยังถังขยะ (Trash) ใน Google Drive',
+    title: 'ยืนยันการนำไฟล์ออก',
+    subtitle: 'ไฟล์ที่อัปผ่านเว็บจะย้ายไปถังขยะ ส่วนไฟล์ที่อัปเองใน Drive จะถูกนำออกจากโฟลเดอร์งานนี้',
     bodyHtml: `
       <p style="margin: 0; font-size: 14px; color: var(--ink-secondary);">
         ต้องการลบไฟล์ <strong style="color: var(--ink);">${escapeHtml(fileName)}</strong> ใช่หรือไม่?
@@ -1559,10 +1577,13 @@ function confirmTrashFile(memberName, taskKey, fileId, fileName) {
     confirmBtn.disabled = true;
     confirmBtn.textContent = 'กำลังลบ...';
     try {
-      await trashSubmittedFile({ memberName, taskKey, fileId });
+      const res = await trashSubmittedFile({ memberName, taskKey, fileId });
       removeFileFromLocalState(memberName, taskKey, fileId);
       closeModal();
-      showToast(`ย้าย "${fileName}" ไปยังถังขยะแล้ว`, 'success');
+      const msg = (res && res.removalMode === 'removed_from_folder')
+        ? `นำไฟล์ "${fileName}" ออกจากโฟลเดอร์ส่งงานแล้ว`
+        : `ย้าย "${fileName}" ไปยังถังขยะแล้ว`;
+      showToast(msg, 'success');
       render();
       loadPortalData({ silent: true });
     } catch (err) {

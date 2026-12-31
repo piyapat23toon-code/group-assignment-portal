@@ -3,7 +3,7 @@
  * API Client for Google Apps Script Backend (+ Clean Demo Mode Fallback)
  * =============================================================================
  */
-import { APP_CONFIG } from '../config.js';
+import { APP_CONFIG } from '../config.js?v=20261231d';
 
 export function isDemoMode() {
   const url = String(APP_CONFIG.SCRIPT_URL || '').trim();

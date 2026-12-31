@@ -1928,7 +1928,9 @@ a {
   display: flex;
   align-items: center;
   gap: 11px;
+  flex: 1 1 0;
   min-width: 0;
+  overflow: hidden;
 }
 
 .file-row__icon {
@@ -2287,6 +2289,8 @@ a {
 .modal__body {
   padding: 18px 20px;
   overflow-y: auto;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .modal__footer {

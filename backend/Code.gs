@@ -234,7 +234,7 @@ function getPortalState() {
     const allFiles = listChildItemsBatch(
       allMemberFolderIds,
       "mimeType != '" + FOLDER_MIME + "'",
-      'files(id, name, mimeType, size, parents, webViewLink, createdTime, modifiedTime)'
+      'files(id, name, mimeType, size, parents, webViewLink, createdTime, modifiedTime, capabilities(canTrash, canRemoveParents))'
     );
 
     allFiles.forEach(function (file) {
@@ -242,6 +242,7 @@ function getPortalState() {
       const target = memberFolderLookup[parentId];
       if (!target) return;
 
+      const caps = file.capabilities || {};
       membersMap[target.memberKey].tasks[target.taskKey].files.push({
         id: file.id,
         name: file.name,
@@ -249,6 +250,7 @@ function getPortalState() {
         size: Number(file.size || 0),
         webViewLink: file.webViewLink || ('https://drive.google.com/file/d/' + file.id + '/view'),
         downloadUrl: 'https://drive.google.com/uc?export=download&id=' + encodeURIComponent(file.id),
+        canTrash: Boolean(caps.canTrash),
         createdTime: file.createdTime || file.modifiedTime || ''
       });
     });
@@ -384,7 +386,7 @@ function handleInitResumableUpload(payload) {
 
   // Build auto-renamed unique filename
   const ext = extractExtension(originalName, mimeType);
-  const finalFileName = buildUniqueAutoFileName(targetFolderId, memberName, taskConfig.renameSlug, ext);
+  const finalFileName = buildUniqueAutoFileName(targetFolderId, memberName, taskConfig.renameSlug, ext, taskKey);
 
   // Initiate Google Drive API v3 Resumable Upload Session
   const initUrl =
@@ -471,7 +473,7 @@ function handleSaveTextSubmission(payload) {
   }
 
   const targetFolderId = resolveOrCreateMemberFolder(memberName, taskConfig);
-  const finalFileName = buildUniqueAutoFileName(targetFolderId, memberName, taskConfig.renameSlug, format);
+  const finalFileName = buildUniqueAutoFileName(targetFolderId, memberName, taskConfig.renameSlug, format, taskKey);
 
   let createdFile;
 
@@ -507,6 +509,8 @@ function handleSaveTextSubmission(payload) {
       mimeType: createdFile.mimeType,
       size: Number(createdFile.size || 0),
       webViewLink: createdFile.webViewLink || ('https://drive.google.com/file/d/' + createdFile.id + '/view'),
+      downloadUrl: 'https://drive.google.com/uc?export=download&id=' + encodeURIComponent(createdFile.id),
+      canTrash: true,
       createdTime: createdFile.createdTime || new Date().toISOString()
     }
   };
@@ -605,7 +609,7 @@ function handleTrashFile(payload) {
 
   // Strictly verify the file actually belongs to this member's task folder
   const fileMeta = Drive.Files.get(fileId, {
-    fields: 'id, name, parents, trashed',
+    fields: 'id, name, parents, trashed, capabilities(canTrash, canRemoveParents)',
     supportsAllDrives: true
   });
 
@@ -618,8 +622,39 @@ function handleTrashFile(payload) {
     throw new Error('ไม่สามารถลบไฟล์ต้นฉบับสำหรับดาวน์โหลดได้');
   }
 
-  Drive.Files.update({ trashed: true }, fileId, null, { supportsAllDrives: true });
-  return { deletedFileId: fileId };
+  const caps = fileMeta.capabilities || {};
+
+  // Strategy 1: Move to Drive Trash when script account owns/canTrash the file
+  if (caps.canTrash) {
+    try {
+      Drive.Files.update({ trashed: true }, fileId, null, { supportsAllDrives: true });
+      return { deletedFileId: fileId, removalMode: 'trashed' };
+    } catch (trashErr) {
+      // Fall through to removeParents below if trashing is rejected
+    }
+  }
+
+  // Strategy 2: File was uploaded directly by another Google account into the shared folder.
+  // An editor of the folder cannot trash another user's file, but CAN remove it from this folder.
+  try {
+    Drive.Files.update({}, fileId, null, {
+      removeParents: expectedFolderId,
+      supportsAllDrives: true
+    });
+    return { deletedFileId: fileId, removalMode: 'removed_from_folder' };
+  } catch (detachErr) {
+    // Strategy 3: Try DriveApp folder.removeFile fallback (handles legacy shared My Drive folders)
+    try {
+      const folder = DriveApp.getFolderById(expectedFolderId);
+      const file = DriveApp.getFileById(fileId);
+      folder.removeFile(file);
+      return { deletedFileId: fileId, removalMode: 'removed_from_folder' };
+    } catch (legacyErr) {
+      throw new Error(
+        'ไม่สามารถลบไฟล์นี้ผ่านหน้าเว็บได้ เนื่องจากไฟล์ถูกอัปโหลดโดยตรงจากบัญชี Google ของสมาชิก — กรุณากด "เปิดโฟลเดอร์" เพื่อลบใน Google Drive ด้วยบัญชีที่อัปโหลด'
+      );
+    }
+  }
 }
 
 // =============================================================================
@@ -733,7 +768,7 @@ function resolveOrCreateMemberFolder(memberName, taskConfig) {
  * Generates unique filename: [Member]_[TaskSlug]_[Seq].[ext]
  * Checks existing files in folder so sequence increments cleanly without overwriting.
  */
-function buildUniqueAutoFileName(folderId, memberName, renameSlug, ext) {
+function buildUniqueAutoFileName(folderId, memberName, renameSlug, ext, taskKey) {
   const query =
     "'" + folderId + "' in parents and " +
     "mimeType != '" + FOLDER_MIME + "' and trashed = false";
@@ -745,10 +780,18 @@ function buildUniqueAutoFileName(folderId, memberName, renameSlug, ext) {
 
   const existingNames = {};
   let maxSeq = 0;
+  let countedSubmissions = 0;
 
   existingFiles.forEach(function (f) {
     const name = String(f.name || '');
     existingNames[name.toLowerCase()] = true;
+
+    // Do not count Task 3 blank template file when computing first submission sequence number
+    if (taskKey === 'task_3' && isTask3TemplateFile(memberName, name)) {
+      return;
+    }
+
+    countedSubmissions += 1;
 
     if (name.indexOf(prefix) === 0) {
       const rest = name.slice(prefix.length);
@@ -760,8 +803,8 @@ function buildUniqueAutoFileName(folderId, memberName, renameSlug, ext) {
     }
   });
 
-  // Start sequence at max(highest existing sequence, file count) + 1
-  let seq = Math.max(maxSeq, existingFiles.length) + 1;
+  // Start sequence at max(highest existing sequence, submitted file count) + 1
+  let seq = Math.max(maxSeq, countedSubmissions) + 1;
   const dotExt = ext ? '.' + ext : '';
 
   while (existingNames[(prefix + seq + dotExt).toLowerCase()]) {
