@@ -3,7 +3,7 @@
  * Group Assignment Submission Portal — Main SPA Controller
  * =============================================================================
  */
-import { APP_CONFIG } from '../config.js';
+import { APP_CONFIG } from '../config.js?v=20261231a';
 import {
   isDemoMode,
   fetchPortalState,
@@ -102,12 +102,18 @@ function init() {
 function setupDeadlineBanner() {
   const cfg = APP_CONFIG.DEADLINE_BANNER;
   if (!cfg || !cfg.enabled || !els.deadlineBanner) return;
+  const text = cfg.deadlineText || 'ส่งได้จนถึงวันที่ 1 มกราคม 2570 เวลา 20.00 น.';
   if (els.deadlineBannerText) {
-    els.deadlineBannerText.textContent = cfg.deadlineText || 'ส่งได้จนถึงวันที่ 1 มกราคม 2570';
+    els.deadlineBannerText.textContent = text;
   }
+  els.deadlineBanner.querySelectorAll('[data-deadline-clone]').forEach((el) => {
+    el.textContent = text;
+  });
+  const marqueeEl = els.deadlineBanner.querySelector('.deadline-marquee');
+  if (marqueeEl) marqueeEl.setAttribute('aria-label', text);
   if (els.deadlineBannerGreeting) {
     const labelSpan = els.deadlineBannerGreeting.querySelector('span');
-    if (labelSpan) labelSpan.textContent = cfg.greetingText || 'สวัสดีปีใหม่';
+    if (labelSpan) labelSpan.textContent = cfg.greetingText || 'สวัสดีปีใหม่ 2570';
   }
   els.deadlineBanner.classList.remove('hidden');
 }
